@@ -83,7 +83,10 @@ async def run(config: Config, host: str, port: int, device: str | None, name_fil
     # Set up signal handlers for graceful shutdown
     loop = asyncio.get_running_loop()
     for sig in (signal.SIGINT, signal.SIGTERM):
-        loop.add_signal_handler(sig, _signal_handler)
+        try:
+            loop.add_signal_handler(sig, _signal_handler)
+        except NotImplementedError:
+            signal.signal(sig, lambda _signum, _frame: _signal_handler())
 
     # Start server first so clients can connect during scanning
     server = PulseServer(
